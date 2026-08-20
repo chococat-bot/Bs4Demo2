@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BeautifulSoup4 從基礎到進階完整教學：解析器、選擇器、CSS 選擇器、正則表達式、修改文件、實際應用。">
+  <title>BeautifulSoup4 教學｜從基礎到進階</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <style>
+    :root {
+      --ink: #1b1d1c;
+      --muted: #69706c;
+      --paper: #f6f5f0;
+      --line: #d9ddd6;
+      --lime: #c8ef68;
+      --coral: #ff705c;
+      --blue: #8ad9e7;
+      --cream: #fffdf7;
+      --code-bg: #282c34;
+      --shadow: 0 16px 50px rgba(27, 29, 28, .09);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: "DM Sans", "Noto Sans TC", sans-serif; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin: auto; }
+
+    /* Header / Nav */
+    header { padding: 20px 0; border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 50; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font: 700 18px/1 "Noto Serif TC", serif; letter-spacing: .02em; }
+    .brand span { color: var(--coral); }
+    nav.toc { display: flex; gap: 20px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+    nav.toc a:hover { color: var(--ink); }
+    nav.toc .badge { display: inline-block; background: var(--lime); color: var(--ink); border-radius: 99px; padding: 3px 10px; font-weight: 700; font-size: 11px; margin-right: 5px; }
+
+    /* Hero */
+    .hero { min-height: 480px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 60px; padding: 64px 0 72px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--coral); }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 700px; margin: 20px 0 22px; font: 900 clamp(42px, 6vw, 80px)/1 "Noto Serif TC", serif; letter-spacing: -.05em; }
+    h1 em { color: var(--coral); font-style: normal; }
+    .hero-copy { max-width: 520px; color: var(--muted); font-size: 17px; line-height: 1.8; }
+    .hero-tags { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 26px; }
+    .tag-pill { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--cream); font-size: 12px; font-weight: 600; }
+    .hero-art { position: relative; min-height: 360px; background: var(--lime); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .hero-art::before { content: ""; position: absolute; width: 260px; height: 260px; right: -50px; top: -60px; border-radius: 50%; background: var(--cream); }
+    .code-card { position: absolute; left: 30px; top: 34px; width: calc(100% - 60px); background: var(--code-bg); border-radius: 10px; padding: 18px 20px; font: 400 13px/1.7 "JetBrains Mono", monospace; color: #abb2bf; box-shadow: var(--shadow); }
+    .code-card .lint { color: var(--coral); }
+    .code-card .key { color: #c678dd; }
+    .code-card .str { color: #98c379; }
+    .code-card .cmt { color: #7f848e; }
+    .art-foot { position: absolute; left: 30px; bottom: 22px; font-size: 12px; font-weight: 700; color: rgba(27,29,28,.65); }
+
+    /* Sections */
+    section { padding: 74px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    h2 { margin-bottom: 0; font: 700 clamp(28px, 3.8vw, 46px)/1.08 "Noto Serif TC", serif; letter-spacing: -.04em; }
+    .section-note { max-width: 420px; margin-bottom: 5px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .level { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .level.basic { background: #e3f0d3; color: #337b3b; }
+    .level.inter { background: #fdeac9; color: #9a6a11; }
+    .level.adv { background: #fbd9d4; color: #b3402e; }
+
+    /* Cards & Code */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .card { border: 1px solid var(--line); background: var(--cream); border-radius: var(--radius); padding: 24px; box-shadow: none; transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .card h3 { margin-bottom: 10px; font: 700 20px/1.2 "Noto Serif TC", serif; }
+    .card p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .card code, .inline-code { background: #eceee7; border-radius: 5px; padding: 2px 7px; font: 500 13px "JetBrains Mono", monospace; color: #b3402e; }
+    .card pre, .code-block { background: var(--code-bg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; }
+    .card pre { margin-bottom: 0; }
+    .code-block { margin: 18px 0 0; }
+    pre code { font: 400 13px/1.65 "JetBrains Mono", monospace; }
+
+    /* Steps */
+    .steps { counter-reset: step; display: grid; gap: 14px; }
+    .step { position: relative; border: 1px solid var(--line); background: var(--cream); border-radius: var(--radius); padding: 22px 24px 22px 68px; }
+    .step::before { counter-increment: step; content: counter(step); position: absolute; left: 22px; top: 20px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 700 14px "DM Sans", sans-serif; }
+    .step h3 { margin-bottom: 6px; font: 700 18px/1.2 "Noto Serif TC", serif; }
+    .step p { color: var(--muted); font-size: 14px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; background: var(--cream); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    th, td { padding: 14px 17px; border-bottom: 1px solid var(--line); font-size: 13px; text-align: left; vertical-align: top; }
+    th { background: #e9ece5; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    tr:last-child td { border-bottom: 0; }
+    td code { background: #eceee7; border-radius: 4px; padding: 1px 6px; font: 500 12px "JetBrains Mono", monospace; }
+
+    /* Callout */
+    .callout { display: flex; gap: 14px; border-left: 4px solid var(--coral); background: #fdebe7; border-radius: 0 var(--radius) var(--radius) 0; padding: 18px 20px; margin: 20px 0; font-size: 14px; }
+    .callout .icon { font-size: 20px; }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); margin-top: 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 20px; padding: 26px 0 42px; color: var(--muted); font-size: 12px; }
+
+    /* Scroll-top */
+    .back-top { position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--ink); background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 18px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 60; }
+    .back-top.show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 34px; }
+      .hero-art { min-height: 300px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-note { margin-top: 14px; }
+    }
+    @media (max-width: 580px) {
+      .wrap { width: min(100% - 28px, 1180px); }
+      nav.toc { display: none; }
+      h1 { font-size: 44px; }
+      .code-card { left: 16px; top: 20px; width: calc(100% - 32px); font-size: 11px; padding: 14px 16px; }
+      .art-foot { left: 16px; }
+      .step { padding: 20px 18px 20px 56px; }
+      .foot { display: block; }
+      .foot p { margin-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">BeautifulSoup<span>4</span> 教學</a>
+      <nav class="toc" aria-label="章節導覽">
+        <a href="#intro"><span class="badge">01</span>簡介</a>
+        <a href="#install"><span class="badge">02</span>安裝</a>
+        <a href="#parsing"><span class="badge">03</span>解析器</a>
+        <a href="#object"><span class="badge">04</span>四種物件</a>
+        <a href="#find"><span class="badge">05</span>搜尋</a>
+        <a href="#css"><span class="badge">06</span>CSS 選擇器</a>
+        <a href="#navigate"><span class="badge">07</span>走訪</a>
+        <a href="#advanced"><span class="badge">08</span>進階技巧</a>
+        <a href="#modify"><span class="badge">09</span>修改文件</a>
+        <a href="#practice"><span class="badge">10</span>實戰</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">WEB SCRAPING · PYTHON TUTORIAL</div>
+        <h1>BeautifulSoup4<br>從<em>基礎</em>到<em>進階</em></h1>
+        <p class="hero-copy">Python 最受歡迎的 HTML / XML 解析套件。本教學以實際範例帶你從安裝、解析、搜尋、走訪，一路深入 CSS 選擇器、正則表達式與文件修改，最後用專案內的 <code class="inline-code">apple.html</code> 完成實戰演練。</p>
+        <div class="hero-tags">
+          <span class="tag-pill">🐍 Python 3</span>
+          <span class="tag-pill">🧩 bs4 4.12+</span>
+          <span class="tag-pill">📄 HTML / XML</span>
+          <span class="tag-pill">🔬 爬蟲入門</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="BeautifulSoup 程式碼範例">
+        <div class="code-card">
+          <span class="cmt"># 用三行抓下所有 iPhone 名稱</span><br>
+          <span class="key">from</span> bs4 <span class="key">import</span> BeautifulSoup<br><br>
+          soup = BeautifulSoup(<span class="str">"apple.html"</span>, <span class="str">"html.parser"</span>)<br>
+          titles = [h.<span class="lint">get_text</span>() <span class="key">for</span> h <span class="key">in</span> soup.<span class="lint">select</span>(<span class="str">".product h3"</span>)]<br>
+          <span class="lint">print</span>(titles)  <span class="cmt"># ['iPhone 17', 'iPhone 17 Pro', ...]</span>
+        </div>
+        <div class="art-foot">bs4demo · 實戰範例</div>
+      </div>
+    </div>
+
+    <!-- 01 Intro -->
+    <section id="intro">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level basic">基礎｜章節 01</span>
+            <h2>什麼是 BeautifulSoup？</h2>
+          </div>
+          <p class="section-note">BeautifulSoup 是 Python 的 HTML / XML 解析函式庫，能將網頁結構轉成可程式化操作的「樹狀物件」，讓你輕鬆萃取資料、修改內容。</p>
+        </div>
+        <div class="grid three">
+          <div class="card">
+            <h3>🧠 核心概念</h3>
+            <p>將 HTML 轉成 <strong>標籤樹（parse tree）</strong>。你可以像操作資料結構一樣，用 <code>.find()</code>、<code>.select()</code> 找出想要節點。</p>
+          </div>
+          <div class="card">
+            <h3>⚡ 為什麼用它？</h3>
+            <p>容錯率高、語法直覺、生態成熟。即使網頁 HTML 格式不嚴謹，也能正確解析，是爬蟲與資料分析的首選工具。</p>
+          </div>
+          <div class="card">
+            <h3>📦 誰在用？</h3>
+            <p>搭配 <code>requests</code> 抓取網頁、<code>pandas</code> 整理表格、<code>selenium</code> 處理 JavaScript 頁面，是 Python 資料管線常見組合。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="icon">💡</span>
+          <div><strong>BeautifulSoup 本身不會抓網頁</strong>它只負責解析你餵給它的 HTML 字串或檔案。抓取網頁通常搭配 <code>requests</code> 或 <code>urllib</code>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Install -->
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level basic">基礎｜章節 02</span>
+            <h2>安裝與第一個程式</h2>
+          </div>
+          <p class="section-note">本專案使用 pyproject.toml 管理依賴，你也可以用 pip 直接安裝。</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <h3>安裝套件</h3>
+            <p>BeautifulSoup4 的套件名稱是 <code>beautifulsoup4</code>（import 時用 <code>bs4</code>）。</p>
+            <pre class="code-block"><code class="language-bash">pip install beautifulsoup4
+# 本專案可用 Poetry 安裝
+poetry install</code></pre>
+          </div>
+          <div class="step">
+            <h3>解析 HTML 字串</h3>
+            <p>傳入字串與解析器名稱，建立 <code>BeautifulSoup</code> 物件。</p>
+            <pre class="code-block"><code class="language-python">from bs4 import BeautifulSoup
+
+html = "<h1>Hello, World!</h1>"
+soup = BeautifulSoup(html, "html.parser")
+print(soup.h1)          # <h1>Hello, World!</h1>
+print(soup.h1.string)   # Hello, World!
+print(soup.h1.get_text())  # Hello, World!</code></pre>
+          </div>
+          <div class="step">
+            <h3>解析本地檔案</h3>
+            <p>直接傳入已開啟的檔案物件，解析專案裡的 <code>apple.html</code>。</p>
+            <pre class="code-block"><code class="language-python">with open("apple.html", encoding="utf-8") as f:
+    soup = BeautifulSoup(f, "html.parser")
+
+print(soup.title.string)
+# Apple / product atlas</code></pre>
+          </div>
+          <div class="step">
+            <h3>搭配 requests 抓取網頁</h3>
+            <p>最常見的爬蟲組合：先抓取 HTML 再交給 BeautifulSoup 解析。</p>
+            <pre class="code-block"><code class="language-python">import requests
+from bs4 import BeautifulSoup
+
+url = "https://example.com"
+resp = requests.get(url)
+resp.encoding = "utf-8"        # 避免中文亂碼
+soup = BeautifulSoup(resp.text, "html.parser")
+print(soup.title.get_text())</code></pre>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="icon">🗂️</span>
+          <div><strong>本專案示範檔</strong>根目錄的 <code>apple.html</code> 是一個完整的產品型錄頁面，包含 iPhone / MacBook 系列，後續章節都會用它當練習素材。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Parsers -->
+    <section id="parsing">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level basic">基礎｜章節 03</span>
+            <h2>三種解析器怎麼選？</h2>
+          </div>
+          <p class="section-note">BeautifulSoup 可搭配不同解析器，速度、容錯與依賴各有差異。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>html.parser（純標準函式庫）</h3>
+            <p>不需額外安裝、跨平台相容性最好。速度中等、容錯一般，適合大部分日常解析。</p>
+            <pre class="code-block"><code class="language-python">soup = BeautifulSoup(html, "html.parser")</code></pre>
+          </div>
+          <div class="card">
+            <h3>lxml（需安裝 lxml）</h3>
+            <p>速度最快、容錯率高，還能解析 XML，但需額外安裝 C 延伸套件。</p>
+            <pre class="code-block"><code class="language-python">soup = BeautifulSoup(html, "lxml")
+soup = BeautifulSoup(xml_text, "lxml-xml")  # XML 專用</code></pre>
+          </div>
+          <div class="card">
+            <h3>html5lib（需安裝 html5lib）</h3>
+            <p>完全遵循 HTML5 規範，容錯最強，但速度最慢，適合處理極度不嚴謹的網頁。</p>
+            <pre class="code-block"><code class="language-python">soup = BeautifulSoup(html, "html5lib")</code></pre>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>解析器</th><th>速度</th><th>容錯</th><th>額外安裝</th><th>是否支援 XML</th></tr></thead>
+          <tbody>
+            <tr><td><code>html.parser</code></td><td>中等</td><td>一般</td><td>否</td><td>否</td></tr>
+            <tr><td><code>lxml</code></td><td>最快</td><td>高</td><td>是</td><td>是（<code>lxml-xml</code>）</td></tr>
+            <tr><td><code>html5lib</code></td><td>最慢</td><td>最高</td><td>是</td><td>否</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="icon">⚠️</span>
+          <div><strong>統一解析器很重要</strong>同一份文件用不同解析器可能產生不同的標籤樹結構（例如 <code>html5lib</code> 會自動補齊 <code><html></code>、<code><body></code>），正式專案請固定使用同一種。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Objects -->
+    <section id="object">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level basic">基礎｜章節 04</span>
+            <h2>四種核心物件</h2>
+          </div>
+          <p class="section-note">理解這四種物件型別，就掌握了 80% 的 BeautifulSoup。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Tag（標籤）</h3>
+            <p>代表一個 HTML 元素，支援屬性存取與子節點走訪。</p>
+            <pre class="code-block"><code class="language-python">h2 = soup.find("h2")
+print(h2.name)        # h2
+print(h2["id"])       # iphone
+print(h2.attrs)       # {'id': 'iphone'}
+h2["class"] = "head"  # 修改屬性</code></pre>
+          </div>
+          <div class="card">
+            <h3>NavigableString（文字節點）</h3>
+            <p>位於標籤內部的純文字，可轉成一般字串處理。</p>
+            <pre class="code-block"><code class="language-python">tag = soup.find("h1")
+text = tag.string        # NavigableString
+print(str(text))         # 轉成 str
+print(tag.get_text())    # 更常用：取得全部文字
+text.replace_with("新標題")  # 修改文字</code></pre>
+          </div>
+          <div class="card">
+            <h3>BeautifulSoup（文件物件）</h3>
+            <p>整個文件的頂層容器，所有標籤都在它底下。</p>
+            <pre class="code-block"><code class="language-python">print(soup.name)          # [document]
+print(soup.contents)      # 頂層子節點列表
+print(soup.prettify())    # 排版輸出
+soup.append(soup.new_tag("footer"))</code></pre>
+          </div>
+          <div class="card">
+            <h3>Comment（註解）</h3>
+            <p>HTML 註解是特殊的 NavigableString，可偵測過濾。</p>
+            <pre class="code-block"><code class="language-python">for node in soup.find_all(string=True):
+    if isinstance(node, Comment):
+        print("註解:", node)
+# 記得：from bs4 import Comment</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Find -->
+    <section id="find">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level inter">中階｜章節 05</span>
+            <h2>搜尋：find() 與 find_all()</h2>
+          </div>
+          <p class="section-note">BeautifulSoup 最重要的兩個方法。掌握引數彈性，就能精準定位任何元素。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>依標籤名稱</h3>
+            <pre class="code-block"><code class="language-python"># 依標籤名稱
+soup.find("h1")                # 第一個 h1
+soup.find_all("div")           # 所有 div（列表）
+soup.find_all(["h1", "h2"])    # 多種標籤
+soup.find_all(re.compile("^h"))  # 正則：h1, h2, h3...</code></pre>
+          </div>
+          <div class="card">
+            <h3>依屬性</h3>
+            <pre class="code-block"><code class="language-python"># 依屬性（dict 引數）
+soup.find_all(attrs={"id": "iphone"})
+soup.find_all(attrs={"class": "product"})
+# 注意：class 是保留字，改用底下寫法最直覺
+soup.find_all(class_="product")</code></pre>
+          </div>
+          <div class="card">
+            <h3>依文字內容</h3>
+            <pre class="code-block"><code class="language-python"># 依文字內容
+soup.find_all(string="iPhone 17")
+soup.find_all(string=re.compile("MacBook"))
+# string=True 可取得所有文字節點</code></pre>
+          </div>
+          <div class="card">
+            <h3>搭配 limit 與遞迴</h3>
+            <pre class="code-block"><code class="language-python"># limit：只取前 N 筆
+soup.find_all("div", limit=3)
+
+# recursive=False：只搜直接子層
+soup.body.find_all("div", recursive=False)</code></pre>
+          </div>
+        </div>
+        <pre class="code-block"><code class="language-python"># 實戰：抓取 apple.html 的所有產品卡片
+products = soup.find_all(class_="product")
+print(len(products))               # 12
+print(products[0].h3.get_text())   # iPhone 17
+print(products[0].div.get("style"))  # 取得 --accent 樣式</code></pre>
+      </div>
+    </section>
+
+    <!-- 06 CSS Selectors -->
+    <section id="css">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level inter">中階｜章節 06</span>
+            <h2>CSS 選擇器：select()</h2>
+          </div>
+          <p class="section-note">用寫 CSS 的語法選取元素，可讀性與彈性都大幅提升。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>基本選擇器</h3>
+            <pre class="code-block"><code class="language-python">soup.select("h1")          # 標籤
+soup.select(".product")    # class
+soup.select("#iphone")     # id
+soup.select("div.price")   # 標籤 + class
+soup.select("section > div")  # 直接子層</code></pre>
+          </div>
+          <div class="card">
+            <h3>進階選擇器</h3>
+            <pre class="code-block"><code class="language-python">soup.select(".product h3")      # 後代
+soup.select("[data-series]")    # 有該屬性
+soup.select("[data-series^=\"ip\"]")  # 屬性開頭
+soup.select("[data-series*=\"18\"]")  # 屬性包含
+soup.select("h3, .price")       # 逗號並集</code></pre>
+          </div>
+        </div>
+        <pre class="code-block"><code class="language-python"># 實戰：抓所有 iPhone 產品標題與價格
+titles = [h.get_text() for h in soup.select(".product h3")]
+prices = [p.get_text() for p in soup.select(".product .price")]
+
+for name, price in zip(titles[0:4], prices[0:4]):
+    print(f"{name}: {price}")
+
+# iPhone 17: NT$ 29,900 起
+# iPhone 17 Pro: NT$ 39,900 起
+# iPhone 17 Pro Max: NT$ 44,900 起
+# iPhone 17 Air: NT$ 32,900 起</code></pre>
+        <div class="callout">
+          <span class="icon">📌</span>
+          <div><strong>find_all vs select</strong>兩者沒有絕對優劣。需要依文字搜尋、客製化過濾或正則時用 <code>find_all</code>；語意清晰、結構挑選時用 <code>select</code>。混用也很常見。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Navigate -->
+    <section id="navigate">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level inter">中階｜章節 07</span>
+            <h2>走訪文件樹</h2>
+          </div>
+          <p class="section-note">在標籤樹之間上下移動，適合處理巢狀結構或父層資訊。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>向下走</h3>
+            <pre class="code-block"><code class="language-python">tag = soup.find("header")
+tag.contents          # 直接子節點列表
+for child in tag.children:
+    print(child.name) # 逐個迭代
+tag.descendants       # 所有後代（迭代器）</code></pre>
+          </div>
+          <div class="card">
+            <h3>向上走</h3>
+            <pre class="code-block"><code class="language-python">product = soup.find(class_="product")
+product.parent          # 父節點（.products）
+product.parents         # 往上所有祖先（生成器）
+product.find_parent("section")  # 找最近的 section</code></pre>
+          </div>
+          <div class="card">
+            <h3>側向走（兄弟）</h3>
+            <pre class="code-block"><code class="language-python">h3 = soup.find("h3")
+h3.next_sibling          # 下一個節點
+h3.previous_sibling      # 上一個節點
+h3.next_siblings         # 後方所有兄弟
+h3.previous_siblings     # 前方所有兄弟</code></pre>
+          </div>
+          <div class="card">
+            <h3>通用搜尋</h3>
+            <pre class="code-block"><code class="language-python"># 以某節點為起點繼續搜尋
+product = soup.find(class_="product")
+product.find("h3")                 # 子層 h3
+product.find_all("span")
+product.select(".price small")     # 從此節點找後代</code></pre>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="icon">💡</span>
+          <div><strong>注意空白節點</strong>HTML 換行縮排會產生 NavigableString 節點，所以 <code>next_sibling</code> 常會拿到空字串。若想跳過文字節點，可用 <code>find_next_sibling()</code> 系列方法。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Advanced -->
+    <section id="advanced">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level adv">進階｜章節 08</span>
+            <h2>進階技巧</h2>
+          </div>
+          <p class="section-note">正則表達式、函式過濾器、巢狀結構與編碼處理，讓你的爬蟲更穩固。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>🔄 正則表達式</h3>
+            <pre class="code-block"><code class="language-python">import re
+
+# 找所有以 Mac 開頭的標籤
+soup.find_all(re.compile("^m"))
+
+# 找 class 名稱含 "pro"
+soup.find_all(class_=re.compile("pro"))
+
+# 找文字含價格的節點
+price_nodes = soup.find_all(string=re.compile(r"NT\$"))</code></pre>
+          </div>
+          <div class="card">
+            <h3>🔧 函式過濾器</h3>
+            <pre class="code-block"><code class="language-python">def has_price_and_accent(tag):
+    return (tag.has_attr("class") and
+            "product" in tag["class"] and
+            tag.has_attr("style"))
+
+products = soup.find_all(has_price_and_accent)
+print(len(products))  # 10（有 --accent 的產品）</code></pre>
+          </div>
+          <div class="card">
+            <h3>📚 巢狀結構</h3>
+            <pre class="code-block"><code class="language-python"># 在 .product 內再搜尋
+for card in soup.select(".product"):
+    tag_line = card.select_one(".tag")
+    price = card.select_one(".price")
+    print(tag_line.get_text(), "|", price.get_text())</code></pre>
+          </div>
+          <div class="card">
+            <h3>🌏 編碼處理</h3>
+            <pre class="code-block"><code class="language-python"># 方法一：requests 指定編碼
+resp.encoding = "utf-8"
+
+# 方法二：從文件宣告讀取編碼
+soup = BeautifulSoup(resp.content, "html.parser")
+encoding = soup.original_encoding
+print(encoding)   # 自動偵測
+
+# 方法三：檔案統一用 utf-8 開啟
+with open("apple.html", encoding="utf-8") as f:
+    soup = BeautifulSoup(f, "html.parser")</code></pre>
+          </div>
+          <div class="card">
+            <h3>🧹 清理空白與換行</h3>
+            <pre class="code-block"><code class="language-python">text = soup.find("h1").get_text()
+clean = " ".join(text.split())  # 去除多餘空白
+# 或使用 separator 參數
+terms = soup.get_text(separator=" ", strip=True)
+print(terms[:80])</code></pre>
+          </div>
+          <div class="card">
+            <h3>🕳️ 處理不存在</h3>
+            <pre class="code-block"><code class="language-python"># 找不到時回傳 None，務必防呆
+price = soup.select_one(".does-not-exist")
+if price is None:
+    price_text = "N/A"
+else:
+    price_text = price.get_text()
+
+# 或搭配 try / except
+try:
+    val = soup.find("h1").string
+except AttributeError:
+    val = None</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 Modify -->
+    <section id="modify">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level adv">進階｜章節 09</span>
+            <h2>修改文件</h2>
+          </div>
+          <p class="section-note">BeautifulSoup 不只是讀取工具，也能用來新增、替換、刪除與輸出修改後的 HTML。</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>新增內容</h3>
+            <pre class="code-block"><code class="language-python"># 在 .products 末尾新增產品卡片
+products = soup.select_one(".products")
+
+new_tag = soup.new_tag("article")
+new_tag["class"] = "product"
+new_tag.append(soup.new_string("全新產品"))
+products.append(new_tag)
+
+# 在開頭插入
+products.insert(0, soup.new_tag("div"))</code></pre>
+          </div>
+          <div class="card">
+            <h3>替換內容</h3>
+            <pre class="code-block"><code class="language-python">tag = soup.find("h1")
+tag.string.replace_with("新標題")
+# 或直接替換標籤
+new = soup.new_tag("h2")
+new.string = "新標題"
+tag.replace_with(new)</code></pre>
+          </div>
+          <div class="card">
+            <h3>刪除內容</h3>
+            <pre class="code-block"><code class="language-python"># 刪除某個節點
+target = soup.find("script")
+target.decompose()      # 連同子節點徹底移除
+# 或
+target.extract()        # 移除並回傳該節點
+
+# 批次刪除
+for adv in soup.select(".hidden"):
+    adv.decompose()</code></pre>
+          </div>
+          <div class="card">
+            <h3>輸出文件</h3>
+            <pre class="code-block"><code class="language-python"># 輸出成字串
+html_str = str(soup)
+pretty_str = soup.prettify()
+
+# 寫回檔案
+with open("output.html", "w", encoding="utf-8") as f:
+    f.write(str(soup))</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Practice -->
+    <section id="practice">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="level adv">實戰｜章節 10</span>
+            <h2>完整實戰演練</h2>
+          </div>
+          <p class="section-note">用本專案的 apple.html 寫一支完整的資料萃取程式。</p>
+        </div>
+        <pre class="code-block"><code class="language-python">from bs4 import BeautifulSoup
+import re
+
+# 1. 讀取與解析
+with open("apple.html", encoding="utf-8") as f:
+    soup = BeautifulSoup(f, "html.parser")
+
+# 2. 抓取所有產品卡片
+products = soup.select(".product")
+print(f"共找到 {len(products)} 個產品\n")
+
+# 3. 依資料屬性分組：抓 iPhone 18 系列
+iphone18 = [p for p in products
+            if "18" in p.get("data-series", "")]
+
+# 4. 萃取每個產品的摘要資料
+def parse_product(card):
+    name = card.h3.get_text(strip=True)
+    tag = card.select_one(".tag").get_text(strip=True)
+    desc = card.p.get_text(strip=True)
+    price = card.select_one(".price").get_text(strip=True)
+    spec = card.select_one(".price small").get_text(strip=True)
+    color = card.get("style", "").replace("--accent:", "").strip("; ")
+    return {
+        "name": name, "tag": tag, "desc": desc,
+        "price": price, "spec": spec, "color": color,
+    }
+
+results = [parse_product(c) for c in products]
+
+# 5. 列出所有 iPhone 18 系列
+for item in results:
+    if "18" in item["name"]:
+        print(f"{item['name']}｜{item['spec']}｜{item['price']}")
+
+# 6. 用正則篩選含「Pro」的旗艦型號
+pro_models = [r for r in results if re.search(r"Pro", r["name"])]
+print(f"\n旗艦 Pro 系列共 {len(pro_models)} 台")
+
+# 7. 批次修改：替每個商品加一個序號屬性
+for i, card in enumerate(products, start=1):
+    card["data-index"] = str(i)
+
+# 8. 輸出修改後的 HTML
+with open("output.html", "w", encoding="utf-8") as f:
+    f.write(str(soup))
+print("\n已輸出 output.html")</code></pre>
+        <div class="grid three" style="margin-top:22px;">
+          <div class="card">
+            <h3>✅ 輸出預期</h3>
+            <pre class="code-block"><code class="language-text">共找到 12 個產品
+
+iPhone 18｜預估價格 · A20 · 256GB / 512GB｜NT$ 30,900 起
+iPhone 18 Pro｜預估價格 · A20 Pro · 256GB / 1TB｜NT$ 42,900 起
+iPhone 18 Pro Max｜預估價格 · A20 Pro · 256GB / 2TB｜NT$ 47,900 起
+iPhone 18 Fold｜預估價格 · A20 Pro · 512GB / 1TB｜NT$ 59,900 起
+
+旗艦 Pro 系列共 6 台</code></pre>
+          </div>
+          <div class="card">
+            <h3>📖 重點回顧</h3>
+            <p>① 統一解析器 ② <code>select()</code> 用 CSS 語法、<code>find_all()</code> 用屬性/文字 ③ 取不到元素記得防呆 ④ 中文字元一律用 <code>encoding="utf-8"</code> ⑤ 巢狀萃取先定位父層再繼續查。</p>
+          </div>
+          <div class="card">
+            <h3>🚀 延伸挑戰</h3>
+            <p>試著：用 <code>find_parent()</code> 反查價格屬於哪個系列；用 <code>previous_sibling</code> 走訪比較表格；或用 lambda / 正則過濾「預估價格」的型號。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <p>BeautifulSoup4 基礎至進階教學 · bs4demo</p>
+      <p>第 10 章實戰以專案內 apple.html 為範例素材</p>
+    </div>
+  </footer>
+
+  <a class="back-top" href="#top" aria-label="回到頂端">↑</a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script>
+    hljs.highlightAll();
+
+    // 回到頂端按鈕
+    const backTop = document.querySelector('.back-top');
+    window.addEventListener('scroll', () => {
+      backTop.classList.toggle('show', window.scrollY > 420);
+    });
+  </script>
+</body>
+</html>
